@@ -118,7 +118,7 @@ export default function Site() {
 
   return (
     <>
-      <header className="bar">
+      <header id="top" className="bar">
         <div className="wrap bar-in">
           <a className="brand" href="#top">Son Le</a>
           <nav className="nav" aria-label="Sections">
@@ -153,7 +153,7 @@ export default function Site() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="main">
         <div className="wrap">
           <section className="hero" aria-labelledby="name">
             <div>

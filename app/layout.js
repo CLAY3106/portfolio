@@ -1,9 +1,32 @@
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/700.css";
-import "@fontsource/barlow-semi-condensed/700.css";
-import "@fontsource/barlow-semi-condensed/800.css";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const barlow = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--f-body",
+  display: "swap",
+});
+
+const barlowDisplay = localFont({
+  src: [
+    {
+      path: "../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-800-normal.woff2",
+      weight: "800",
+      style: "normal",
+    },
+  ],
+  variable: "--f-display",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL("https://www.sontdle.com"),
@@ -33,11 +56,14 @@ const themeInit = `try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="l
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${barlow.variable} ${barlowDisplay.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        {children}
+      </body>
     </html>
   );
 }
