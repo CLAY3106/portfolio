@@ -895,9 +895,34 @@ button.tag {
   font-weight: 700;
 }
 
+.team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 520px) {
+  .team-chips {
+    gap: 0.35rem;
+  }
+  .team-chip {
+    padding-inline: 0.65rem;
+    font-size: 0.95rem;
+  }
+}
+
+.team-chip i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tc);
+  border: 2px solid var(--ink);
+}
+
 .team-chip[aria-pressed="true"] {
-  background: var(--l-life);
-  color: #12161c;
+  background: color-mix(in srgb, var(--tc) 24%, var(--paper));
+  border-color: var(--tc);
+  box-shadow: inset 0 0 0 1px var(--tc);
 }
 
 .chart {
@@ -917,11 +942,29 @@ button.tag {
   font-weight: 700;
 }
 
+.scrub-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.3rem;
+}
+
 .scrub {
-  width: 100%;
-  margin: 0.3rem 0 0;
-  accent-color: var(--l-life);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--tc, var(--ink));
   height: 44px;
+}
+
+.play-btn {
+  gap: 0.45rem;
+  padding-inline: 0.9rem;
+}
+
+.play-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
 .readout {
@@ -1143,4 +1186,89 @@ button.skill:hover {
 
 #work[data-filtered="true"] .entry[data-match="no"] {
   opacity: 0.6;
+}
+
+/* ---------- chart colors, one per team ---------- */
+:root {
+  --t-brazil: #0b8a4d;
+  --t-argentina: #1f93d2;
+  --t-france: #2a2f8f;
+  --t-italy: #00808f;
+  --t-spain: #d12f2f;
+  --t-england: #7b3fbf;
+  --t-germany: #3b4350;
+  --t-netherlands: #d96a0b;
+}
+
+:root[data-theme="dark"] {
+  --t-brazil: #2fd08a;
+  --t-argentina: #5cc3f5;
+  --t-france: #8f98ff;
+  --t-italy: #2cc7d6;
+  --t-spain: #ff6b6b;
+  --t-england: #c28bff;
+  --t-germany: #aeb7c4;
+  --t-netherlands: #ffa23d;
+}
+
+/* ---------- chart motion ---------- */
+.chart .cursor,
+.chart .dot {
+  transition: transform 0.2s ease-out;
+}
+
+.chart[data-playing="true"] .cursor,
+.chart[data-playing="true"] .dot {
+  transition: transform 0.65s linear;
+}
+
+.chart path.ln {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.chart[data-intro="ready"] path.ln {
+  stroke-dashoffset: 1;
+}
+
+.chart[data-intro="ready"] .end-label,
+.chart[data-intro="ready"] .dot,
+.chart[data-intro="ready"] .cursor {
+  opacity: 0;
+}
+
+.chart[data-intro="go"] path.ln {
+  animation: draw-line 1.5s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  animation-delay: var(--d);
+}
+
+.chart[data-intro="go"] .end-label,
+.chart[data-intro="go"] .dot,
+.chart[data-intro="go"] .cursor {
+  animation: fade-in 0.4s ease-out 1.7s both;
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart .cursor,
+  .chart .dot {
+    transition: none;
+  }
 }
