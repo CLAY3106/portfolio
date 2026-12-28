@@ -16,8 +16,8 @@
   --l-life: #f0307a;
 
   --focus: #12161c;
-  --font: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --font: var(--f-body), "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--f-display), "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
 
   --dot: 26px;
   --row: 52px;
@@ -141,6 +141,9 @@ a {
   text-decoration: none;
   letter-spacing: 0.01em;
   margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .nav {
@@ -154,9 +157,11 @@ a {
   text-decoration: none;
   font-weight: 500;
   padding: 0.5rem 0.1rem;
+  min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   border-bottom: 3px solid transparent;
 }
 
@@ -271,6 +276,8 @@ a {
 .btn {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   min-height: 44px;
   padding: 0.4rem 1.05rem;
   border: 2px solid var(--ink);
@@ -991,6 +998,13 @@ button.skill:hover {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   justify-content: space-between;
+  align-items: center;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .toast {
@@ -1017,5 +1031,43 @@ button.skill:hover {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* ---------- touch targets: 44px on touch screens ---------- */
+@media (pointer: coarse) {
+  button.tag,
+  button.skill,
+  .chip-line {
+    min-height: 44px;
+  }
+  .panel-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ---------- skip link ---------- */
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+@media (max-width: 360px) {
+  .nav {
+    gap: 0.25rem 0.4rem;
   }
 }
