@@ -142,7 +142,7 @@ export default function Detector() {
       </div>
       <p className="note">
         Drawing a box needs a mouse or finger, so Show answers is there if you can&apos;t. Reference boxes were drawn by
-        hand for this demo. Photo: a public pipe-defect dataset, an augmented copy, cropped.
+        hand for this demo. Photo: from the pipe-defect dataset used in my research, an augmented copy, cropped.
       </p>
     </div>
   );
