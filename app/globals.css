@@ -953,6 +953,13 @@ button.tag {
   font-weight: 500;
 }
 
+span.skill {
+  border-style: dashed;
+  border-left-style: solid;
+  background: transparent;
+  color: var(--muted);
+}
+
 button.skill:hover {
   background: color-mix(in srgb, var(--lc, var(--ink)) 18%, var(--paper));
 }

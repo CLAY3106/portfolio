@@ -24,7 +24,7 @@ const groupLine = {
   Languages: null,
   "Web and backend": "software",
   "Data engineering": "data",
-  "Machine learning": "ml",
+  "Machine learning and AI": "ml",
   "Computer vision": "ml",
   Infrastructure: "software",
 };
@@ -172,7 +172,7 @@ export default function Site() {
             </div>
             <div className="sign">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/headshot.jpg" alt="Portrait of Son Le" width="400" height="400" />
+              <img src="/headshot.jpg" alt="Portrait of Son Le" width="464" height="464" />
               <div className="sign-stripes" aria-hidden="true"><i /><i /><i /><i /></div>
             </div>
           </section>
@@ -332,7 +332,7 @@ export default function Site() {
           <section className="section" id="skills" aria-labelledby="skills-h">
             <div className="section-head">
               <h2 id="skills-h">Skills</h2>
-              <p className="lede">Pick one to see where it shows up on the map.</p>
+              <p className="lede">Pick a solid chip to see where it shows up on the map. Dashed ones are skills I use that have no entry above yet.</p>
             </div>
             <div className="skill-groups">
               {skillGroups.map((g) => (
