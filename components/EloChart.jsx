@@ -56,6 +56,13 @@ export default function EloChart() {
     return () => io.disconnect();
   }, []);
 
+  // Once the draw-in has played, switch its CSS off so re-ordering the lines never replays it.
+  useEffect(() => {
+    if (intro !== "go") return;
+    const id = setTimeout(() => setIntro("done"), 2400);
+    return () => clearTimeout(id);
+  }, [intro]);
+
   const togglePlay = () => {
     if (playing) return setPlaying(false);
     if (step >= elo.years.length - 1) setStep(0);
@@ -92,7 +99,7 @@ export default function EloChart() {
 
   // End-of-line labels for every team, nudged apart so they never overlap.
   // All labels sit in one column at the right; a team whose line ended earlier gets a thin leader line.
-  const labelX = x(X1) + 9;
+  const labelX = x(X1) + 15;
   const labels = names
     .map((n) => ({ n, x: x(lastOf(n).y), y: y(lastOf(n).r) }))
     .sort((a, b) => a.y - b.y);
@@ -131,26 +138,32 @@ export default function EloChart() {
           <text key={t} x={x(t)} y={H - 10} textAnchor="middle">{t}</text>
         ))}
         <line className="cursor" x1="0" x2="0" y1={M.t} y2={H - M.b} stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="4 4" style={{ transform: `translateX(${x(year)}px)` }} />
-        {ordered.map((n, i) => (
-          <path
-            key={n}
-            className="ln"
-            pathLength="1"
-            d={path(n)}
-            fill="none"
-            stroke={color(n)}
-            strokeWidth={n === team ? 4 : 1.6}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            style={{ "--d": `${i * 0.08}s` }}
-          />
-        ))}
+        {ordered.map((n, i) => {
+          const on = n === team;
+          return (
+            <g key={n}>
+              {on && (
+                <path className="ln halo" pathLength="1" d={path(n)} fill="none" stroke="var(--paper)" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" style={{ "--d": `${i * 0.08}s` }} />
+              )}
+              <path
+                className={`ln ${on ? "pick" : "rest"}`}
+                pathLength="1"
+                d={path(n)}
+                fill="none"
+                stroke={color(n)}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                style={{ "--d": `${i * 0.08}s` }}
+              />
+            </g>
+          );
+        })}
         {labels.map((l) => (
-          <g key={l.n} className="end-label">
+          <g key={l.n} className={`end-label ${l.n === team ? "pick" : "rest"}`}>
             {l.x < labelX - 12 && (
               <line x1={l.x} y1={l.y} x2={labelX - 3} y2={l.ly} stroke={color(l.n)} strokeWidth="1" strokeDasharray="2 3" />
             )}
-            <circle cx={l.x} cy={l.y} r="3.5" fill={color(l.n)} />
+            <circle cx={l.x} cy={l.y} r={l.n === team ? 5 : 3} fill={color(l.n)} />
             <text x={labelX} y={l.ly + 4} className={l.n === team ? "t-name" : undefined}>
               {narrow ? CODE[l.n] : l.n}
             </text>

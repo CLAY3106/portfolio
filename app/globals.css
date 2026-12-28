@@ -919,10 +919,15 @@ button.tag {
   border: 2px solid var(--ink);
 }
 
+.team-chip:not([aria-pressed="true"]) {
+  border-color: var(--rule-strong);
+  font-weight: 500;
+}
+
 .team-chip[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--tc) 24%, var(--paper));
+  background: color-mix(in srgb, var(--tc) 28%, var(--paper));
   border-color: var(--tc);
-  box-shadow: inset 0 0 0 1px var(--tc);
+  box-shadow: inset 0 0 0 2px var(--tc);
 }
 
 .chart {
@@ -1225,6 +1230,34 @@ button.skill:hover {
 .chart path.ln {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+  transition: stroke-width 0.25s ease, opacity 0.25s ease;
+}
+
+/* the picked team is dense and hard, the rest sit back */
+.chart path.pick {
+  stroke-width: 5px;
+}
+
+.chart path.halo {
+  opacity: 0.9;
+}
+
+.chart path.rest {
+  stroke-width: 1.4px;
+  opacity: 0.38;
+}
+
+:root[data-theme="dark"] .chart path.rest {
+  opacity: 0.5;
+}
+
+.chart .end-label {
+  opacity: var(--o, 1);
+  transition: opacity 0.25s ease;
+}
+
+.chart .end-label.rest {
+  --o: 0.6;
 }
 
 .chart[data-intro="ready"] path.ln {
@@ -1262,7 +1295,7 @@ button.skill:hover {
     opacity: 0;
   }
   to {
-    opacity: 1;
+    opacity: var(--o, 1);
   }
 }
 
