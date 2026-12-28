@@ -34,6 +34,21 @@ const extraLinks = {
   "world-cup": [{ href: "#ratings", label: "See the ratings chart" }],
 };
 
+const startHere = [
+  {
+    id: "fpt-m1",
+    why: "Wrote 20 acceptance criteria a 15-engineer team built against, then audited the platform against ISO 27001 and OWASP.",
+  },
+  {
+    id: "research",
+    why: "98.4% defect recall, and an mAP I corrected from 0.68 to 0.38 after finding train/test leakage.",
+  },
+  {
+    id: "lifeos",
+    why: "Six modules built solo in 7 days: hybrid retrieval, deterministic scoring, an event-sourced audit trail.",
+  },
+];
+
 const groups = [
   { title: "Experience", ids: experience.map((e) => e.id) },
   { title: "Projects", ids: projects.map((p) => p.id) },
@@ -159,6 +174,10 @@ export default function Site() {
             <div>
               <h1 id="name">Son Le</h1>
               <p className="hero-line">I build data pipelines and ML systems, and I check my own numbers twice.</p>
+              <p className="hero-proof">
+                Wrote the acceptance criteria 15 engineers built against. Found and fixed leakage in my own research
+                numbers.
+              </p>
               <p className="hero-meta">
                 CS and Math at Kalamazoo College, originally from Ha Tinh, Vietnam. Looking for a Summer 2027 software
                 engineering internship, ML and AI welcome.
@@ -176,6 +195,29 @@ export default function Site() {
               <img src="/headshot.jpg" alt="Portrait of Son Le" width="464" height="464" />
               <div className="sign-stripes" aria-hidden="true"><i /><i /><i /><i /></div>
             </div>
+          </section>
+
+          <section className="section start" id="start" aria-labelledby="start-h">
+            <div className="section-head">
+              <h2 id="start-h">Start here</h2>
+              <p className="lede">Three things that show how I work. The full map is below.</p>
+            </div>
+            <ul className="start-list">
+              {startHere.map((s) => (
+                <li key={s.id}>
+                  <button type="button" className="start-card" onClick={() => { setFilter(null); openItem(s.id); }}>
+                    <span className="dots" aria-hidden="true">
+                      {byId[s.id].lines.map((l) => (
+                        <i key={l} style={{ "--lc": `var(${lineToken[l]})` }} />
+                      ))}
+                    </span>
+                    <strong>{byId[s.id].title}</strong>
+                    <span className="start-why">{s.why}</span>
+                    <span className="start-go">Read the details</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section className="section" id="map" aria-labelledby="map-h">
@@ -207,6 +249,7 @@ export default function Site() {
                   <span>
                     Showing {hitCount} of {items.length} stations for {filterLabel}.
                   </span>
+                  <a className="link-btn" href="#work">See them in the list</a>
                   <button type="button" className="link-btn" onClick={() => setFilter(null)}>Clear filter</button>
                 </>
               ) : (
@@ -216,11 +259,25 @@ export default function Site() {
             <LineMap items={items} filter={filter} selected={selected} matches={matches} onPick={(id) => openItem(id)} />
           </section>
 
-          <section className="section" id="work" aria-labelledby="work-h">
+          <section
+            className="section"
+            id="work"
+            aria-labelledby="work-h"
+            data-filtered={filter ? "true" : "false"}
+            style={{ "--fc": filter?.type === "line" ? `var(${lineToken[filter.value]})` : "var(--ink)" }}
+          >
             <div className="section-head">
               <h2 id="work-h">The same work, in words</h2>
               <p className="lede">Everything on the map, in text.</p>
             </div>
+            {filter && (
+              <div className="status status-work" aria-live="polite">
+                <span>
+                  Showing {hitCount} of {items.length} for {filterLabel}. The rest are folded up.
+                </span>
+                <button type="button" className="link-btn" onClick={() => setFilter(null)}>Clear filter</button>
+              </div>
+            )}
             {groups.map((g) => (
               <div key={g.title}>
                 <h3 className="group-title">{g.title}</h3>
