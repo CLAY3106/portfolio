@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const barlow = localFont({
@@ -39,8 +40,21 @@ export const metadata = {
     title: "Son Le | Software engineer, ML and AI",
     description:
       "Data pipelines, ML systems, and computer vision research. Looking for a Summer 2027 software engineering internship.",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Son Le, software engineer, ML and AI. Route map of four colored lines.",
+      },
+    ],
   },
-  twitter: { card: "summary" },
+  twitter: {
+    card: "summary_large_image",
+    title: "Son Le | Software engineer, ML and AI",
+    description: "Data pipelines, ML systems, and computer vision research.",
+    images: ["/og.png"],
+  },
   icons: { icon: "/favicon.svg" },
 };
 
@@ -63,6 +77,7 @@ export default function RootLayout({ children }) {
       <body>
         <a className="skip" href="#main">Skip to content</a>
         {children}
+        <Analytics />
       </body>
     </html>
   );

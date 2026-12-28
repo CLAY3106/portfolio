@@ -1071,3 +1071,76 @@ button.skill:hover {
     gap: 0.25rem 0.4rem;
   }
 }
+
+/* ---------- proof line, start here, filter feedback ---------- */
+.hero-proof {
+  margin-top: 0.9rem;
+  padding-left: 0.85rem;
+  border-left: 6px solid var(--l-ml);
+  font-weight: 700;
+  max-width: 46ch;
+}
+
+.start-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.start-card {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+
+.start-card strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+.start-why {
+  color: var(--muted);
+}
+
+.start-go {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.start-card:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.start-card:hover .start-why {
+  color: inherit;
+}
+
+@media (min-width: 760px) {
+  .start-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.status-work {
+  margin-block: 0.25rem 1rem;
+}
+
+#work[data-filtered="true"] .entry[data-match="yes"] {
+  border-left: 8px solid var(--fc);
+  padding-left: 0.75rem;
+}
+
+#work[data-filtered="true"] .entry[data-match="no"] {
+  opacity: 0.6;
+}
