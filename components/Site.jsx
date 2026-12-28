@@ -168,6 +168,7 @@ export default function Site() {
                 <button type="button" className="btn" onClick={copyEmail}>Copy email</button>
                 <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
                 <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a className="btn" href="/resume.pdf" target="_blank" rel="noreferrer">Resume (PDF)</a>
               </div>
             </div>
             <div className="sign">
@@ -385,6 +386,7 @@ export default function Site() {
               <button type="button" className="btn" onClick={copyEmail}>Copy email</button>
               <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
               <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a className="btn" href="/resume.pdf" target="_blank" rel="noreferrer">Resume (PDF)</a>
             </div>
           </section>
         </div>
