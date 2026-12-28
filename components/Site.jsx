@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { profile, experience, projects, skillGroups, about } from "@/lib/data";
 import { lines, stations, offDuty } from "@/lib/stations";
 import LineMap from "./LineMap";
+import { TableArt, PitchArt, Rail } from "./Ambient";
 import Detector from "./Detector";
 import EloChart from "./EloChart";
 
@@ -133,6 +134,7 @@ export default function Site() {
 
   return (
     <>
+      <Rail />
       <header id="top" className="bar">
         <div className="wrap bar-in">
           <a className="brand" href="#top">Son Le</a>
@@ -171,6 +173,7 @@ export default function Site() {
       <main id="main">
         <div className="wrap">
           <section className="hero" aria-labelledby="name">
+            <TableArt />
             <div>
               <h1 id="name">Son Le</h1>
               <p className="hero-line">I build data pipelines and ML systems, and I check my own numbers twice.</p>
@@ -363,6 +366,7 @@ export default function Site() {
           </section>
 
           <section className="section" id="play" aria-labelledby="play-h">
+            <PitchArt />
             <div className="section-head">
               <h2 id="play-h">Two things to poke at</h2>
               <p className="lede">Both come from my own projects.</p>
