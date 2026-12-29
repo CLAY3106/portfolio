@@ -16,6 +16,9 @@
   --l-life: #f0307a;
 
   --focus: #12161c;
+  --felt: #3d7a5c;
+  --rail: #4a3426;
+  --grass: #5f9a63;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='14' viewBox='0 0 100 14'%3E%3Cpath d='M50 1 L57 7 L50 13 L43 7 Z' fill='none' stroke='%2312161c' stroke-width='1.6'/%3E%3C/svg%3E");
   --font: var(--f-body), "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -40,6 +43,9 @@
   --l-life: #ff5c98;
 
   --focus: #ffd23f;
+  --felt: #2a5a43;
+  --rail: #33241b;
+  --grass: #3d6e46;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='14' viewBox='0 0 100 14'%3E%3Cpath d='M50 1 L57 7 L50 13 L43 7 Z' fill='none' stroke='%23eef1f4' stroke-width='1.6'/%3E%3C/svg%3E");
   color-scheme: dark;
@@ -1664,4 +1670,159 @@ button.skill:hover {
   .goal .ball {
     transition: none;
   }
+}
+
+.pool-tray {
+  display: flex;
+  gap: 5px;
+}
+
+.pool-tray i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  font: 700 0.62rem/1 var(--font);
+  font-style: normal;
+  color: var(--paper);
+  opacity: 0.35;
+}
+
+.pool-tray i.on {
+  background: var(--ink);
+  opacity: 1;
+}
+
+.goal .kicker {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.goal .ripple {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: net-ripple 0.7s ease-out 0.4s both;
+}
+
+@keyframes net-ripple {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.pen-round {
+  margin: 0 0 0.15rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal .kicker {
+    transition: none;
+  }
+  .goal .ripple {
+    animation: none;
+  }
+}
+
+.goal .keeper,
+.goal .ball,
+.goal .kicker,
+.goal .ripple {
+  pointer-events: none;
+}
+
+.goal .grass {
+  fill: var(--grass);
+  opacity: 0.45;
+}
+
+.goal .grass.alt {
+  opacity: 0.3;
+}
+
+.pen-teams select {
+  border-left-width: 8px;
+}
+
+.pen-teams label:first-child select {
+  border-left-color: var(--me, var(--ink));
+}
+
+.pen-teams label:last-child select {
+  border-left-color: var(--op, var(--ink));
+}
+
+.pen-dot.on {
+  background: var(--dot, var(--ink));
+  border-color: var(--dot, var(--ink));
+}
+
+/* pool modes */
+.pool-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.seg {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pool-how {
+  margin: 0.6rem 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.pool-tray {
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.pool-tray i.on {
+  background: var(--bc, var(--ink));
+  border-color: var(--bc, var(--ink));
+  color: #fff;
+  opacity: 1;
+}
+
+.pool-tray i.on.stripe {
+  background: linear-gradient(#fbfbf6 0 28%, var(--bc) 28% 72%, #fbfbf6 72%);
+  color: #12161c;
+  border-color: var(--bc);
 }

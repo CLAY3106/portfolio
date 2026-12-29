@@ -393,9 +393,9 @@ export default function Site() {
             </div>
             <div className="play play-games">
               <div className="toy" id="pool">
-                <h3>Clear the table</h3>
+                <h3>Pool</h3>
                 <p className="how">
-                  Drag back from the white ball and let go. Pocket all six in as few shots as you can. A scratch costs two.
+                  Three games, on your own or against a bot. Drag back from the white ball and let go.
                 </p>
                 <Pool />
               </div>
