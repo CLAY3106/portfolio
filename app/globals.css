@@ -1665,3 +1665,74 @@ button.skill:hover {
     transition: none;
   }
 }
+
+.pool-tray {
+  display: flex;
+  gap: 5px;
+}
+
+.pool-tray i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  font: 700 0.62rem/1 var(--font);
+  font-style: normal;
+  color: var(--paper);
+  opacity: 0.35;
+}
+
+.pool-tray i.on {
+  background: var(--ink);
+  opacity: 1;
+}
+
+.goal .kicker {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.goal .ripple {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: net-ripple 0.7s ease-out 0.4s both;
+}
+
+@keyframes net-ripple {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.pen-round {
+  margin: 0 0 0.15rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal .kicker {
+    transition: none;
+  }
+  .goal .ripple {
+    animation: none;
+  }
+}
+
+.goal .keeper,
+.goal .ball,
+.goal .kicker,
+.goal .ripple {
+  pointer-events: none;
+}

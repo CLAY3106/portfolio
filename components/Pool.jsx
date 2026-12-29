@@ -51,13 +51,14 @@ export default function Pool() {
     scratch: false,
     done: false,
   });
-  const [ui, setUi] = useState({ shots: 0, left: 6, note: "Drag back from the white ball, then let go.", done: false });
+  const [ui, setUi] = useState({ shots: 0, left: 6, note: "Drag back from the white ball, then let go.", done: false, tray: [], best: null });
   const raf = useRef(0);
 
   const sync = (note) => {
     const s = st.current;
     const left = s.balls.filter((b) => !b.cue && !b.in).length;
-    setUi({ shots: s.shots, left, note, done: s.done });
+    const tray = s.balls.filter((b) => !b.cue && b.in).map((b) => b.n);
+    setUi((u) => ({ ...u, shots: s.shots, left, note, done: s.done, tray }));
   };
 
   const reset = () => {
@@ -86,6 +87,12 @@ export default function Pool() {
       s.shots += 1;
       sync("Rolling…");
     };
+    const t0 = setTimeout(() => {
+      try {
+        const v = Number(localStorage.getItem("pool-best"));
+        if (v) setUi((u) => ({ ...u, best: v }));
+      } catch {}
+    }, 0);
     let last = performance.now();
     let acc = 0;
     let visible = true;
@@ -160,6 +167,9 @@ export default function Pool() {
         for (const [px, py] of POCKETS) {
           if (Math.hypot(b.x - px, b.y - py) < POCKET_R) {
             b.in = true;
+            b.t = 0;
+            b.px = px;
+            b.py = py;
             b.vx = b.vy = 0;
             if (b.cue) s.scratch = true;
           }
@@ -207,7 +217,14 @@ export default function Pool() {
       const left = s.balls.filter((b) => !b.cue && !b.in).length;
       if (left === 0) {
         s.done = true;
-        sync(`Table cleared in ${s.shots} shots.`);
+        let best = s.shots;
+        try {
+          const prev = Number(localStorage.getItem("pool-best"));
+          if (prev && prev <= s.shots) best = prev;
+          else localStorage.setItem("pool-best", String(s.shots));
+        } catch {}
+        setUi((u) => ({ ...u, best }));
+        sync(best === s.shots ? `Table cleared in ${s.shots} shots. New best.` : `Table cleared in ${s.shots} shots. Your best is ${best}.`);
       } else sync(left === 1 ? "One ball left." : "Your shot.");
     };
 
@@ -264,47 +281,157 @@ export default function Pool() {
         ctx.fill();
       }
 
-      // aim line
+      // spots on the felt
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.arc(210, H / 2, 2.5, 0, Math.PI * 2);
+      ctx.arc(540, H / 2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(210, 12);
+      ctx.lineTo(210, H - 12);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
       const cue = s.balls[0];
-      if (!s.moving && !s.done && !cue.in) {
+      const aiming = !s.moving && !s.done && !cue.in;
+      let hit = null;
+      if (aiming) {
         const { a, p } = s.aim;
-        const len = 40 + p * 260;
+        const dx = Math.cos(a);
+        const dy = Math.sin(a);
+        // first thing the white ball touches: a ball (distance 2R) or a cushion
+        let tMax = 1e9;
+        if (dx > 0) tMax = Math.min(tMax, (W - R - cue.x) / dx);
+        if (dx < 0) tMax = Math.min(tMax, (R - cue.x) / dx);
+        if (dy > 0) tMax = Math.min(tMax, (H - R - cue.y) / dy);
+        if (dy < 0) tMax = Math.min(tMax, (R - cue.y) / dy);
+        for (const b of s.balls) {
+          if (b.cue || b.in) continue;
+          const fx = cue.x - b.x;
+          const fy = cue.y - b.y;
+          const bq = fx * dx + fy * dy;
+          const cq = fx * fx + fy * fy - 4 * R * R;
+          const disc = bq * bq - cq;
+          if (disc >= 0) {
+            const t = -bq - Math.sqrt(disc);
+            if (t > 0 && t < tMax) {
+              tMax = t;
+              hit = b;
+            }
+          }
+        }
         ctx.save();
         ctx.strokeStyle = ink;
-        ctx.setLineDash([6, 8]);
         ctx.lineWidth = 2;
-        ctx.globalAlpha = s.drag ? 0.9 : 0.35;
+        ctx.setLineDash([6, 8]);
+        ctx.globalAlpha = s.drag ? 0.85 : 0.35;
         ctx.beginPath();
         ctx.moveTo(cue.x, cue.y);
-        ctx.lineTo(cue.x + Math.cos(a) * len, cue.y + Math.sin(a) * len);
+        ctx.lineTo(cue.x + dx * tMax, cue.y + dy * tMax);
         ctx.stroke();
         ctx.setLineDash([]);
-        // power bar behind the ball, opposite to the shot
-        ctx.globalAlpha = s.drag ? 1 : 0.5;
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(cue.x - Math.cos(a) * (R + 6), cue.y - Math.sin(a) * (R + 6));
-        ctx.lineTo(cue.x - Math.cos(a) * (R + 6 + p * 70), cue.y - Math.sin(a) * (R + 6 + p * 70));
+        ctx.arc(cue.x + dx * tMax, cue.y + dy * tMax, R, 0, Math.PI * 2);
+        ctx.stroke();
+        if (hit) {
+          // where the struck ball will head
+          const gx = cue.x + dx * tMax;
+          const gy = cue.y + dy * tMax;
+          const ox = hit.x - gx;
+          const oy = hit.y - gy;
+          const ol = Math.hypot(ox, oy) || 1;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(hit.x, hit.y);
+          ctx.lineTo(hit.x + (ox / ol) * 70, hit.y + (oy / ol) * 70);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // cue stick, pulled back as power rises
+        const back = R + 8 + p * 80;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.globalAlpha = s.drag ? 1 : 0.6;
+        const sx = cue.x - dx * back;
+        const sy = cue.y - dy * back;
+        const ex = sx - dx * 170;
+        const ey = sy - dy * 170;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sx - dx * 12, sy - dy * 12);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.lineWidth = 7;
+        ctx.globalAlpha *= 0.35;
+        ctx.beginPath();
+        ctx.moveTo(sx - dx * 90, sy - dy * 90);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.globalAlpha = s.drag ? 1 : 0.6;
+        ctx.strokeStyle = paper;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - dx * 11, sy - dy * 11);
         ctx.stroke();
         ctx.restore();
       }
 
-      // balls
+      // shadows
+      ctx.fillStyle = ink;
       for (const b of s.balls) {
         if (b.in) continue;
+        ctx.globalAlpha = 0.16;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
+        ctx.ellipse(b.x + 2.5, b.y + 4, R, R * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // balls, including ones that are still dropping into a pocket
+      for (const b of s.balls) {
+        let x = b.x;
+        let y = b.y;
+        let r = R;
+        if (b.in) {
+          if (b.t >= 1) continue;
+          const e = b.t * b.t;
+          x = b.x + (b.px - b.x) * e;
+          y = b.y + (b.py - b.y) * e;
+          r = R * (1 - e);
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fillStyle = b.cue ? paper : ink;
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = ink;
         ctx.stroke();
-        if (!b.cue) {
+        if (!b.cue && r > 6) {
           ctx.fillStyle = paper;
           ctx.beginPath();
-          ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2);
+          ctx.arc(x, y, r * 0.46, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = ink;
+          ctx.font = `700 ${Math.round(r * 0.62)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(b.n), x, y + 0.5);
+        }
+        if (r > 6) {
+          // soft highlight
+          ctx.globalAlpha = b.cue ? 0.0 : 0.22;
+          ctx.fillStyle = paper;
+          ctx.beginPath();
+          ctx.arc(x - r * 0.4, y - r * 0.42, r * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
         }
       }
     };
@@ -316,6 +443,7 @@ export default function Pool() {
       last = now;
       while (acc >= 1000 / 120) {
         acc -= 1000 / 120;
+        for (const b of s.balls) if (b.in && b.t < 1) b.t += 1 / 26;
         if (s.moving && !step()) settle();
       }
       draw();
@@ -350,6 +478,7 @@ export default function Pool() {
     kick();
 
     return () => {
+      clearTimeout(t0);
       cancelAnimationFrame(raf.current);
       ro.disconnect();
       io.disconnect();
@@ -377,7 +506,15 @@ export default function Pool() {
         </p>
         <p className="pool-score">
           <b>{ui.shots}</b> {ui.shots === 1 ? "shot" : "shots"}, <b>{ui.left}</b> left
+          {ui.best ? <span>, best {ui.best}</span> : null}
         </p>
+        <div className="pool-tray" aria-label={`Pocketed: ${ui.tray.length ? ui.tray.join(", ") : "none"}`}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <i key={i} className={ui.tray[i] ? "on" : ""} aria-hidden="true">
+              {ui.tray[i] || ""}
+            </i>
+          ))}
+        </div>
         <button type="button" className="play-btn" onClick={reset}>
           New rack
         </button>

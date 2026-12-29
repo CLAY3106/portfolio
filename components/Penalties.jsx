@@ -13,6 +13,7 @@ const zy = (z) => ROWY[Math.floor(z / 3)];
 const rnd = Math.random;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const missWord = (z) => (z < 3 ? (z % 3 === 1 ? "Over the bar." : "Off the post.") : "Wide.");
 const ZONE_NAME = ["top left", "top middle", "top right", "bottom left", "bottom middle", "bottom right"];
 
 // Who is ahead after the kicks so far, and can the other side still catch up.
@@ -87,7 +88,7 @@ export default function Penalties() {
       const scored = out === "goal";
       const s = { ...score, a: score.a + (scored ? 1 : 0), ka: score.ka + 1, log: [...score.log, { side: "a", ok: scored }] };
       setScore(s);
-      const text = scored ? "Goal." : out === "save" ? "Saved." : "Missed the target.";
+      const text = scored ? "Goal." : out === "save" ? "Saved." : missWord(z);
       if (finish(s, text)) return;
       setMsg(`${text} Now ${opp} shoot. Pick where you dive.`);
       later(() => {
@@ -120,7 +121,7 @@ export default function Penalties() {
       const scored = out === "goal";
       const s = { ...score, b: score.b + (scored ? 1 : 0), kb: score.kb + 1, log: [...score.log, { side: "b", ok: scored }] };
       setScore(s);
-      const text = scored ? `${opp} score.` : out === "save" ? "You saved it." : "They missed.";
+      const text = scored ? `${opp} score.` : out === "save" ? "You saved it." : `${missWord(target)} They missed.`;
       if (finish(s, text)) return;
       setMsg(`${text} Your kick.`);
       later(() => {
@@ -131,6 +132,8 @@ export default function Penalties() {
   };
 
   const active = phase === "shoot" || phase === "save";
+  const round = phase === "save" ? score.kb + 1 : score.ka + 1;
+  const roundLabel = phase === "over" ? "Full time" : round > 5 ? "Sudden death" : `Round ${round} of 5`;
   const dots = (side) =>
     score.log
       .filter((l) => l.side === side)
@@ -175,6 +178,18 @@ export default function Penalties() {
       </p>
 
       <svg className="goal" viewBox="0 0 480 270" role="group" aria-label="Goal with six target zones">
+        <g fill="currentColor" opacity="0.14" aria-hidden="true">
+          {[0, 1].flatMap((r) =>
+            Array.from({ length: 38 }, (_, i) => (
+              <circle key={`${r}-${i}`} cx={10 + i * 12.5 + (r ? 6 : 0)} cy={8 + r * 9} r="3.2" />
+            )),
+          )}
+        </g>
+        <g fill="currentColor" opacity="0.05" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect key={i} x={i * 96 + (i % 2 ? 0 : 0)} y="232" width="48" height="38" />
+          ))}
+        </g>
         <g fill="none" stroke="currentColor">
           <path d="M40 232 V30 H440 V232" strokeWidth="5" strokeLinejoin="round" />
           <g strokeWidth="1" opacity="0.22">
@@ -217,6 +232,21 @@ export default function Penalties() {
           <path d="M-13 -22 L-34 -40 M13 -22 L34 -40" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
         </g>
 
+        {/* net ripple where a goal or a save lands */}
+        {shot && shot.out !== "miss" && (
+          <circle key={`${shot.side}-${score.ka}-${score.kb}`} className="ripple" cx={bx} cy={by} r="14" />
+        )}
+
+        {/* kicker, runs up when the ball is hit (your kicks only; theirs run in from the right) */}
+        <g
+          className="kicker"
+          style={{ transform: `translate(${shot ? (shot.side === "you" ? 214 : 266) : shot === null && phase === "save" ? 292 : 188}px, 244px)` }}
+          aria-hidden="true"
+        >
+          <circle cy="-30" r="7" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.5" />
+          <path d="M0 -22 V-2 M0 -2 L-8 14 M0 -2 L8 12 M0 -17 L-9 -6 M0 -17 L9 -8" stroke="var(--ink)" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+        </g>
+
         {/* ball */}
         <g className="ball" style={{ transform: `translate(${bx}px, ${by}px)` }}>
           <circle r="9" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.5" />
@@ -226,6 +256,7 @@ export default function Penalties() {
 
       <div className="pen-bar">
         <div className="pen-score">
+          <p className="pen-round">{roundLabel}</p>
           <div>
             <span>{me}</span>
             <b>{score.a}</b>
