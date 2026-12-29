@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import elo from "@/lib/elo.json";
 
 const names = Object.keys(elo.teams);
+const kit = (n) => `var(--t-${n.toLowerCase()})`;
 const rating = (n) => elo.teams[n][elo.teams[n].length - 1].r;
 
 const COLX = [107, 240, 373];
@@ -140,6 +141,8 @@ export default function Penalties() {
       .map((l, i) => <i key={i} className={l.ok ? "pen-dot on" : "pen-dot"} aria-hidden="true" />);
 
   // keeper position
+  const keeperKit = kit(phase === "save" || (shot && shot.side === "them") ? me : opp);
+  const kickerKit = kit(shot ? (shot.side === "you" ? me : opp) : phase === "save" ? opp : me);
   const kz = shot ? shot.keeper : null;
   const kx = kz === null ? 240 : zx(kz);
   const ky = kz === null ? 150 : zy(kz) + 20;
@@ -149,7 +152,7 @@ export default function Penalties() {
 
   return (
     <div className="pen">
-      <div className="pen-teams">
+      <div className="pen-teams" style={{ "--me": kit(me), "--op": kit(opp) }}>
         <label>
           <span>You are</span>
           <select value={me} onChange={(e) => { setMe(e.target.value); restart(); }}>
@@ -185,9 +188,10 @@ export default function Penalties() {
             )),
           )}
         </g>
-        <g fill="currentColor" opacity="0.05" aria-hidden="true">
+        <g aria-hidden="true">
+          <rect className="grass alt" x="0" y="232" width="480" height="38" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <rect key={i} x={i * 96 + (i % 2 ? 0 : 0)} y="232" width="48" height="38" />
+            <rect key={i} className="grass" x={i * 96} y="232" width="48" height="38" />
           ))}
         </g>
         <g fill="none" stroke="currentColor">
@@ -227,9 +231,9 @@ export default function Penalties() {
 
         {/* keeper */}
         <g className="keeper" style={{ transform: `translate(${kx}px, ${ky}px) rotate(${kr}deg)` }}>
-          <rect x="-13" y="-34" width="26" height="62" rx="12" fill="var(--ink)" />
+          <rect x="-13" y="-34" width="26" height="62" rx="12" fill={keeperKit} stroke="var(--ink)" strokeWidth="2.5" />
           <circle cy="-46" r="11" fill="var(--paper)" stroke="var(--ink)" strokeWidth="3" />
-          <path d="M-13 -22 L-34 -40 M13 -22 L34 -40" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
+          <path d="M-13 -22 L-34 -40 M13 -22 L34 -40" stroke={keeperKit} strokeWidth="6" strokeLinecap="round" />
         </g>
 
         {/* net ripple where a goal or a save lands */}
@@ -244,7 +248,7 @@ export default function Penalties() {
           aria-hidden="true"
         >
           <circle cy="-30" r="7" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.5" />
-          <path d="M0 -22 V-2 M0 -2 L-8 14 M0 -2 L8 12 M0 -17 L-9 -6 M0 -17 L9 -8" stroke="var(--ink)" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+          <path d="M0 -22 V-2 M0 -2 L-8 14 M0 -2 L8 12 M0 -17 L-9 -6 M0 -17 L9 -8" stroke={kickerKit} strokeWidth="5" strokeLinecap="round" fill="none" />
         </g>
 
         {/* ball */}
@@ -257,12 +261,12 @@ export default function Penalties() {
       <div className="pen-bar">
         <div className="pen-score">
           <p className="pen-round">{roundLabel}</p>
-          <div>
+          <div style={{ "--dot": kit(me) }}>
             <span>{me}</span>
             <b>{score.a}</b>
             <span className="pen-dots">{dots("a")}</span>
           </div>
-          <div>
+          <div style={{ "--dot": kit(opp) }}>
             <span>{opp}</span>
             <b>{score.b}</b>
             <span className="pen-dots">{dots("b")}</span>

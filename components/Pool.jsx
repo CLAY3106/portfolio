@@ -18,6 +18,7 @@ const POCKETS = [
 const FRICTION = 0.981; // per 1/120 s step
 const STOP = 0.06;
 const MAX_POWER = 26;
+const BALL = ["", "#d9a521", "#2f5fa8", "#c4452f", "#6b3fa0", "#d9742b", "#8a2d45"];
 
 function rack() {
   const balls = [{ x: 210, y: H / 2, vx: 0, vy: 0, cue: true, in: false }];
@@ -232,7 +233,8 @@ export default function Pool() {
       const css = getComputedStyle(el);
       const ink = css.getPropertyValue("--ink").trim() || "#12161c";
       const paper = css.getPropertyValue("--paper").trim() || "#fff";
-      const bg = css.getPropertyValue("--bg").trim() || "#eef1f4";
+      const felt = css.getPropertyValue("--felt").trim() || "#3d7a5c";
+      const rail = css.getPropertyValue("--rail").trim() || "#4a3426";
       const k = el.width / (W + 80);
       ctx.setTransform(k, 0, 0, k, 40 * k, 40 * k);
       ctx.clearRect(-40, -40, W + 80, H + 80);
@@ -240,19 +242,20 @@ export default function Pool() {
       // rail and felt
       ctx.lineWidth = 3;
       ctx.strokeStyle = ink;
-      ctx.fillStyle = bg;
+      ctx.fillStyle = rail;
       ctx.beginPath();
       ctx.roundRect(-28, -28, W + 56, H + 56, 22);
       ctx.fill();
       ctx.stroke();
-      ctx.lineWidth = 1.5;
-      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = felt;
+      ctx.fillRect(0, 0, W, H);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(0,0,0,0.35)";
       ctx.strokeRect(0, 0, W, H);
-      ctx.globalAlpha = 1;
 
       // sights
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = "#e8d9b8";
+      ctx.globalAlpha = 0.85;
       for (let i = 1; i < 8; i++) {
         for (const y of [-16, H + 16]) {
           ctx.save();
@@ -274,7 +277,7 @@ export default function Pool() {
       ctx.globalAlpha = 1;
 
       // pockets
-      ctx.fillStyle = ink;
+      ctx.fillStyle = "#0b0e12";
       for (const [px, py] of POCKETS) {
         ctx.beginPath();
         ctx.arc(px, py, POCKET_R - 2, 0, Math.PI * 2);
@@ -282,8 +285,8 @@ export default function Pool() {
       }
 
       // spots on the felt
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = "#fff";
+      ctx.globalAlpha = 0.35;
       ctx.beginPath();
       ctx.arc(210, H / 2, 2.5, 0, Math.PI * 2);
       ctx.arc(540, H / 2, 2.5, 0, Math.PI * 2);
@@ -292,7 +295,7 @@ export default function Pool() {
       ctx.moveTo(210, 12);
       ctx.lineTo(210, H - 12);
       ctx.lineWidth = 1;
-      ctx.strokeStyle = ink;
+      ctx.strokeStyle = "#fff";
       ctx.stroke();
       ctx.globalAlpha = 1;
 
@@ -325,10 +328,10 @@ export default function Pool() {
           }
         }
         ctx.save();
-        ctx.strokeStyle = ink;
+        ctx.strokeStyle = "#fff";
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 8]);
-        ctx.globalAlpha = s.drag ? 0.85 : 0.35;
+        ctx.globalAlpha = s.drag ? 0.9 : 0.45;
         ctx.beginPath();
         ctx.moveTo(cue.x, cue.y);
         ctx.lineTo(cue.x + dx * tMax, cue.y + dy * tMax);
@@ -361,20 +364,21 @@ export default function Pool() {
         const sy = cue.y - dy * back;
         const ex = sx - dx * 170;
         const ey = sy - dy * 170;
-        ctx.strokeStyle = ink;
+        ctx.strokeStyle = "#e3c89a";
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(sx - dx * 12, sy - dy * 12);
         ctx.lineTo(ex, ey);
         ctx.stroke();
         ctx.lineWidth = 7;
-        ctx.globalAlpha *= 0.35;
+        ctx.globalAlpha *= 0.7;
+        ctx.strokeStyle = "#5a3d28";
         ctx.beginPath();
         ctx.moveTo(sx - dx * 90, sy - dy * 90);
         ctx.lineTo(ex, ey);
         ctx.stroke();
         ctx.globalAlpha = s.drag ? 1 : 0.6;
-        ctx.strokeStyle = paper;
+        ctx.strokeStyle = "#8fb5d8";
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
@@ -384,10 +388,10 @@ export default function Pool() {
       }
 
       // shadows
-      ctx.fillStyle = ink;
+      ctx.fillStyle = "#000";
       for (const b of s.balls) {
         if (b.in) continue;
-        ctx.globalAlpha = 0.16;
+        ctx.globalAlpha = 0.28;
         ctx.beginPath();
         ctx.ellipse(b.x + 2.5, b.y + 4, R, R * 0.85, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -408,17 +412,17 @@ export default function Pool() {
         }
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = b.cue ? paper : ink;
+        ctx.fillStyle = b.cue ? "#fbfbf6" : BALL[b.n];
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(0,0,0,0.55)";
         ctx.stroke();
         if (!b.cue && r > 6) {
-          ctx.fillStyle = paper;
+          ctx.fillStyle = "#fbfbf6";
           ctx.beginPath();
           ctx.arc(x, y, r * 0.46, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = ink;
+          ctx.fillStyle = "#12161c";
           ctx.font = `700 ${Math.round(r * 0.62)}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -510,7 +514,7 @@ export default function Pool() {
         </p>
         <div className="pool-tray" aria-label={`Pocketed: ${ui.tray.length ? ui.tray.join(", ") : "none"}`}>
           {Array.from({ length: 6 }, (_, i) => (
-            <i key={i} className={ui.tray[i] ? "on" : ""} aria-hidden="true">
+            <i key={i} className={ui.tray[i] ? "on" : ""} style={ui.tray[i] ? { background: BALL[ui.tray[i]], borderColor: BALL[ui.tray[i]] } : undefined} aria-hidden="true">
               {ui.tray[i] || ""}
             </i>
           ))}
