@@ -1505,6 +1505,7 @@ button.skill:hover {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 880 / 480;
   border-radius: 10px;
   touch-action: none;
   cursor: grab;
@@ -1825,4 +1826,17 @@ button.skill:hover {
   background: linear-gradient(#fbfbf6 0 28%, var(--bc) 28% 72%, #fbfbf6 72%);
   color: #12161c;
   border-color: var(--bc);
+}
+
+.toy h3 .fun {
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  vertical-align: middle;
+  white-space: nowrap;
 }

@@ -7,8 +7,7 @@ import LineMap from "./LineMap";
 import { TableArt, PitchArt, Rail } from "./Ambient";
 import Detector from "./Detector";
 import EloChart from "./EloChart";
-import Pool from "./Pool";
-import Penalties from "./Penalties";
+import Lazy from "./Lazy";
 
 const source = (id) =>
   experience.find((e) => e.id === id) || projects.find((p) => p.id === id) || (id === offDuty.id ? offDuty : null);
@@ -393,19 +392,23 @@ export default function Site() {
             </div>
             <div className="play play-games">
               <div className="toy" id="pool">
-                <h3>Pool</h3>
+                <h3>
+                  Pool <span className="fun">just for fun</span>
+                </h3>
                 <p className="how">
                   Three games, on your own or against a bot. Drag back from the white ball and let go.
                 </p>
-                <Pool />
+                <Lazy game="pool" height="32.25rem" />
               </div>
               <div className="toy" id="penalties">
-                <h3>Penalty shootout</h3>
+                <h3>
+                  Penalty shootout <span className="fun">just for fun</span>
+                </h3>
                 <p className="how">
                   Pick two teams from my World Cup model. You shoot, then you keep goal, five kicks each. The ratings tilt the
                   keeper a little, but penalties stay close to a coin flip.
                 </p>
-                <Penalties />
+                <Lazy game="penalties" height="34rem" />
               </div>
             </div>
           </section>
