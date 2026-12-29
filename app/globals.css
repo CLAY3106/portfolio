@@ -1483,3 +1483,185 @@ button.skill:hover {
     transform: translateX(-50%);
   }
 }
+
+/* ---------- games ---------- */
+.play-games {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .play-games {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.pool-cv {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: 3px;
+}
+
+.pool-cv:active {
+  cursor: grabbing;
+}
+
+.pool-bar,
+.pen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.8rem;
+}
+
+.pool-note,
+.pen-msg {
+  flex: 1 1 14rem;
+  margin: 0;
+  min-height: 2.6em;
+}
+
+.pool-score {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pool-score b {
+  color: var(--ink);
+}
+
+.pen-teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pen-teams label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+
+.pen-teams span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pen-teams select {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.pen-rate {
+  margin: 0.6rem 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.goal {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.goal .zone {
+  cursor: pointer;
+  outline: none;
+}
+
+.goal .zone rect {
+  fill: var(--ink);
+  fill-opacity: 0;
+  stroke: var(--ink);
+  stroke-opacity: 0.25;
+  stroke-dasharray: 5 6;
+  stroke-width: 2;
+  transition: fill-opacity 0.15s;
+}
+
+.goal .zone circle {
+  fill: var(--ink);
+  opacity: 0.35;
+}
+
+.goal .zone:hover rect,
+.goal .zone:focus-visible rect {
+  fill-opacity: 0.1;
+  stroke-opacity: 0.8;
+}
+
+.goal .zone:focus-visible rect {
+  stroke: var(--focus);
+  stroke-opacity: 1;
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+.goal .keeper,
+.goal .ball {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.goal .ball {
+  transition-duration: 0.45s;
+}
+
+.pen-score {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pen-score > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pen-score span:first-child {
+  min-width: 6.5rem;
+  font-weight: 600;
+}
+
+.pen-score b {
+  min-width: 1.2rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.pen-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pen-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.pen-dot.on {
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal .keeper,
+  .goal .ball {
+    transition: none;
+  }
+}

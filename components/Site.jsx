@@ -7,6 +7,8 @@ import LineMap from "./LineMap";
 import { TableArt, PitchArt, Rail } from "./Ambient";
 import Detector from "./Detector";
 import EloChart from "./EloChart";
+import Pool from "./Pool";
+import Penalties from "./Penalties";
 
 const source = (id) =>
   experience.find((e) => e.id === id) || projects.find((p) => p.id === id) || (id === offDuty.id ? offDuty : null);
@@ -368,8 +370,8 @@ export default function Site() {
           <section className="section" id="play" aria-labelledby="play-h">
             <PitchArt />
             <div className="section-head">
-              <h2 id="play-h">Two things to poke at</h2>
-              <p className="lede">Both come from my own projects.</p>
+              <h2 id="play-h">Things to poke at</h2>
+              <p className="lede">The first two come from my own projects. The last two are for fun.</p>
             </div>
             <div className="play">
               <div className="toy" id="detector">
@@ -387,6 +389,23 @@ export default function Site() {
                   1500 and drifts back toward it between tournaments. Pick a team, then drag the slider.
                 </p>
                 <EloChart />
+              </div>
+            </div>
+            <div className="play play-games">
+              <div className="toy" id="pool">
+                <h3>Clear the table</h3>
+                <p className="how">
+                  Drag back from the white ball and let go. Pocket all six in as few shots as you can. A scratch costs two.
+                </p>
+                <Pool />
+              </div>
+              <div className="toy" id="penalties">
+                <h3>Penalty shootout</h3>
+                <p className="how">
+                  Pick two teams from my World Cup model. You shoot, then you keep goal, five kicks each. The ratings tilt the
+                  keeper a little, but penalties stay close to a coin flip.
+                </p>
+                <Penalties />
               </div>
             </div>
           </section>
