@@ -1768,3 +1768,61 @@ button.skill:hover {
   background: var(--dot, var(--ink));
   border-color: var(--dot, var(--ink));
 }
+
+/* pool modes */
+.pool-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.seg {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pool-how {
+  margin: 0.6rem 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.pool-tray {
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.pool-tray i.on {
+  background: var(--bc, var(--ink));
+  border-color: var(--bc, var(--ink));
+  color: #fff;
+  opacity: 1;
+}
+
+.pool-tray i.on.stripe {
+  background: linear-gradient(#fbfbf6 0 28%, var(--bc) 28% 72%, #fbfbf6 72%);
+  color: #12161c;
+  border-color: var(--bc);
+}
